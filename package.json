@@ -1,0 +1,292 @@
+{
+  "name": "gpoc",
+  "displayName": "GPOC - Good Part Of Cursor",
+  "description": "Cursor-style review for Claude Code: see what Claude changed, with removed lines shown inline and Keep / Undo per change, per file, or all at once. Works in VS Code and Cursor next to the official Claude Code extension.",
+  "version": "0.4.0",
+  "publisher": "VnELabs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VnE-codeworks/gpoc"
+  },
+  "bugs": {
+    "url": "https://github.com/VnE-codeworks/gpoc/issues"
+  },
+  "homepage": "https://github.com/VnE-codeworks/gpoc#readme",
+  "keywords": [
+    "claude",
+    "claude code",
+    "review",
+    "diff",
+    "keep",
+    "undo",
+    "cursor",
+    "ai"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "gpoc.keepHunk",
+        "title": "Keep Change",
+        "category": "GPOC",
+        "icon": "$(check)"
+      },
+      {
+        "command": "gpoc.undoHunk",
+        "title": "Undo Change",
+        "category": "GPOC",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "gpoc.keepFile",
+        "title": "Keep File",
+        "category": "GPOC",
+        "icon": "$(check)"
+      },
+      {
+        "command": "gpoc.undoFile",
+        "title": "Undo File",
+        "category": "GPOC",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "gpoc.keepAll",
+        "title": "Keep All Changes",
+        "category": "GPOC",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "gpoc.undoAll",
+        "title": "Undo All Changes",
+        "category": "GPOC",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "gpoc.openDiff",
+        "title": "Open Diff",
+        "category": "GPOC",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "gpoc.reveal",
+        "title": "Go to Change",
+        "category": "GPOC"
+      },
+      {
+        "command": "gpoc.refresh",
+        "title": "Refresh",
+        "category": "GPOC",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "gpoc.installHooks",
+        "title": "Install Claude Code Hooks",
+        "category": "GPOC"
+      },
+      {
+        "command": "gpoc.removeHooks",
+        "title": "Remove Claude Code Hooks",
+        "category": "GPOC"
+      },
+      {
+        "command": "gpoc.nextChange",
+        "title": "Next Change",
+        "category": "GPOC",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "gpoc.prevChange",
+        "title": "Previous Change",
+        "category": "GPOC",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "gpoc.keepAtCursor",
+        "title": "Keep Change at Cursor",
+        "category": "GPOC",
+        "icon": "$(check)"
+      },
+      {
+        "command": "gpoc.undoAtCursor",
+        "title": "Undo Change at Cursor",
+        "category": "GPOC",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "gpoc.enableInline",
+        "title": "Show Removed Lines and Buttons Inside the Editor",
+        "category": "GPOC"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "gpoc.changes",
+          "name": "Claude Changes"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "gpoc.changes",
+        "contents": "No changes waiting for review.\nChanges made by Claude Code appear here once the hooks are installed.\n[Install Claude Code Hooks](command:gpoc.installHooks)",
+        "when": "!gpoc.hooksInstalled"
+      },
+      {
+        "view": "gpoc.changes",
+        "contents": "No changes waiting for review.\nHooks are installed. Changes made in new Claude Code sessions appear here, whether Claude edits a file or changes it with a Bash command.",
+        "when": "gpoc.hooksInstalled"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "gpoc.keepAll",
+          "when": "view == gpoc.changes && gpoc.hasChanges",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gpoc.undoAll",
+          "when": "view == gpoc.changes && gpoc.hasChanges",
+          "group": "navigation@2"
+        },
+        {
+          "command": "gpoc.refresh",
+          "when": "view == gpoc.changes",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "gpoc.keepFile",
+          "when": "view == gpoc.changes && viewItem == file",
+          "group": "inline@1"
+        },
+        {
+          "command": "gpoc.undoFile",
+          "when": "view == gpoc.changes && viewItem == file",
+          "group": "inline@2"
+        },
+        {
+          "command": "gpoc.openDiff",
+          "when": "view == gpoc.changes && viewItem == file",
+          "group": "inline@3"
+        },
+        {
+          "command": "gpoc.keepHunk",
+          "when": "view == gpoc.changes && viewItem == hunk",
+          "group": "inline@1"
+        },
+        {
+          "command": "gpoc.undoHunk",
+          "when": "view == gpoc.changes && viewItem == hunk",
+          "group": "inline@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "gpoc.keepHunk",
+          "when": "false"
+        },
+        {
+          "command": "gpoc.undoHunk",
+          "when": "false"
+        },
+        {
+          "command": "gpoc.reveal",
+          "when": "false"
+        },
+        {
+          "command": "gpoc.keepFile",
+          "when": "gpoc.activeFileHasChanges"
+        },
+        {
+          "command": "gpoc.undoFile",
+          "when": "gpoc.activeFileHasChanges"
+        },
+        {
+          "command": "gpoc.openDiff",
+          "when": "gpoc.activeFileHasChanges"
+        },
+        {
+          "command": "gpoc.nextChange",
+          "when": "gpoc.activeFileHasChanges"
+        },
+        {
+          "command": "gpoc.prevChange",
+          "when": "gpoc.activeFileHasChanges"
+        },
+        {
+          "command": "gpoc.keepAtCursor",
+          "when": "gpoc.activeFileHasChanges"
+        },
+        {
+          "command": "gpoc.undoAtCursor",
+          "when": "gpoc.activeFileHasChanges"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "gpoc.prevChange",
+          "when": "gpoc.activeFileHasChanges && !isInDiffEditor",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gpoc.nextChange",
+          "when": "gpoc.activeFileHasChanges && !isInDiffEditor",
+          "group": "navigation@2"
+        },
+        {
+          "command": "gpoc.undoFile",
+          "when": "gpoc.activeFileHasChanges && !isInDiffEditor",
+          "group": "navigation@3"
+        },
+        {
+          "command": "gpoc.keepFile",
+          "when": "gpoc.activeFileHasChanges && !isInDiffEditor",
+          "group": "navigation@4"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "gpoc.keepAtCursor",
+        "key": "ctrl+alt+y",
+        "mac": "cmd+alt+y",
+        "when": "gpoc.activeFileHasChanges && editorTextFocus"
+      },
+      {
+        "command": "gpoc.undoAtCursor",
+        "key": "ctrl+alt+n",
+        "mac": "cmd+alt+n",
+        "when": "gpoc.activeFileHasChanges && editorTextFocus"
+      },
+      {
+        "command": "gpoc.nextChange",
+        "key": "alt+f6",
+        "when": "gpoc.activeFileHasChanges && editorTextFocus"
+      },
+      {
+        "command": "gpoc.prevChange",
+        "key": "shift+alt+f6",
+        "when": "gpoc.activeFileHasChanges && editorTextFocus"
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "editorInsets"
+  ]
+}
